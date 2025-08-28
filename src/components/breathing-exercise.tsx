@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
-import { Card, CardContent } from './ui/card';
 
 type Phase = 'idle' | 'inhale' | 'hold' | 'exhale';
 
@@ -69,8 +68,7 @@ export function BreathingExercise() {
   }
 
   return (
-    <Card className="w-full max-w-2xl mx-auto border-none shadow-xl bg-card">
-      <CardContent className="flex flex-col items-center justify-center p-8 sm:p-12 aspect-square sm:aspect-video">
+    <div className="w-full max-w-2xl mx-auto flex flex-col items-center justify-center p-8 sm:p-12 aspect-square rounded-full bg-card/80 border-none shadow-2xl">
         <div className="relative w-48 h-48 sm:w-64 sm:h-64 flex items-center justify-center mb-8">
           <div
             className={cn(
@@ -108,7 +106,6 @@ export function BreathingExercise() {
             Stop
           </Button>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }
