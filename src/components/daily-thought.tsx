@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Share2 } from 'lucide-react';
 import { generateQuote, type GenerateQuoteOutput } from '@/ai/flows/quote-flow';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from './ui/button';
@@ -41,8 +41,36 @@ export function DailyThought() {
     fetchQuote();
   }, []);
 
+  const handleShare = async () => {
+    if (dailyQuote) {
+      const shareText = `“${dailyQuote.quote}” - ${dailyQuote.author}`;
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: 'A thought from Serene',
+            text: shareText,
+            url: window.location.href,
+          });
+        } else {
+          await navigator.clipboard.writeText(shareText);
+          toast({
+            title: 'Quote Copied!',
+            description: 'The reflection has been copied to your clipboard.',
+          });
+        }
+      } catch (error) {
+        console.error('Error sharing or copying:', error);
+        toast({
+          title: 'Could not share',
+          description: 'There was an error trying to share this thought.',
+          variant: 'destructive',
+        });
+      }
+    }
+  };
+
   return (
-    <div className="relative rounded-xl border-2 border-accent/50 bg-primary/5 p-6 text-center shadow-sm transition-all-slow hover:border-accent hover:bg-primary/10">
+    <div className="relative rounded-xl border border-accent/50 bg-primary/5 p-6 text-center shadow-sm transition-all-slow hover:border-accent hover:bg-primary/10">
       <h2 className="mb-4 text-2xl font-headline font-bold text-primary">
         Daily Reflection
       </h2>
@@ -67,10 +95,16 @@ export function DailyThought() {
           </cite>
         </motion.blockquote>
       )}
-       <Button variant="ghost" size="icon" onClick={fetchQuote} disabled={isLoading} className="absolute top-2 right-2 rounded-full text-muted-foreground hover:text-primary">
-          <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-          <span className="sr-only">Get new thought</span>
+       <div className="absolute top-2 right-2 flex gap-1">
+        <Button variant="ghost" size="icon" onClick={handleShare} disabled={isLoading} className="rounded-full text-muted-foreground hover:text-primary">
+            <Share2 className="h-4 w-4" />
+            <span className="sr-only">Share thought</span>
         </Button>
+        <Button variant="ghost" size="icon" onClick={fetchQuote} disabled={isLoading} className="rounded-full text-muted-foreground hover:text-primary">
+            <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            <span className="sr-only">Get new thought</span>
+        </Button>
+       </div>
     </div>
   );
 }
