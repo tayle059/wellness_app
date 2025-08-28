@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -69,24 +70,24 @@ export function BreathingExercise() {
 
   return (
     <div className="w-full max-w-2xl mx-auto flex flex-col items-center justify-center p-8 sm:p-12 aspect-square rounded-full bg-card/80 border-none shadow-2xl">
-        <div className="relative w-48 h-48 sm:w-64 sm:h-64 flex items-center justify-center mb-8">
+        <div className="relative w-48 h-48 sm:w-64 sm:h-64 flex items-center justify-center mb-4">
           <div
             className={cn(
-              "absolute w-full h-full rounded-full bg-primary/20 transition-transform ease-in-out",
+              "absolute w-full h-full rounded-full bg-primary/20 shadow-inner transition-transform ease-in-out",
               circleAnimationClass
             )}
             style={{ transitionDuration: getTransitionDuration() }}
           />
           <div
             className={cn(
-              "absolute w-3/4 h-3/4 rounded-full bg-primary/40 transition-transform ease-in-out",
+              "absolute w-3/4 h-3/4 rounded-full bg-primary/40 shadow-lg transition-transform ease-in-out",
               circleAnimationClass
             )}
             style={{ transitionDuration: getTransitionDuration(), transitionDelay: '150ms' }}
           />
           <div
             className={cn(
-              "absolute w-1/2 h-1/2 rounded-full bg-primary/70 flex items-center justify-center transition-transform ease-in-out",
+              "absolute w-1/2 h-1/2 rounded-full bg-primary/70 shadow-2xl flex items-center justify-center transition-transform ease-in-out",
               circleAnimationClass
             )}
             style={{ transitionDuration: getTransitionDuration(), transitionDelay: '300ms' }}
