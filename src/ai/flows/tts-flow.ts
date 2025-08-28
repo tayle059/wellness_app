@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
+import wav from 'wav';
 
 const GenerateSpeechInputSchema = z.string();
 export type GenerateSpeechInput = z.infer<typeof GenerateSpeechInputSchema>;
@@ -22,6 +23,36 @@ export async function generateSpeech(
   input: GenerateSpeechInput
 ): Promise<GenerateSpeechOutput> {
   return generateSpeechFlow(input);
+}
+
+// Helper function to convert raw PCM data to a WAV file in a Buffer.
+async function toWav(
+  pcmData: Buffer,
+  channels = 1,
+  rate = 24000, // The TTS model returns audio at 24000 Hz
+  sampleWidth = 2 // 16-bit audio
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const writer = new wav.Writer({
+      channels: channels,
+      sampleRate: rate,
+      bitDepth: sampleWidth * 8,
+    });
+
+    const bufs: Buffer[] = [];
+    writer.on('data', chunk => {
+      bufs.push(chunk);
+    });
+    writer.on('end', () => {
+      resolve(Buffer.concat(bufs).toString('base64'));
+    });
+    writer.on('error', err => {
+      reject(new Error(`WAV conversion failed: ${err.message}`));
+    });
+
+    writer.write(pcmData);
+    writer.end();
+  });
 }
 
 const generateSpeechFlow = ai.defineFlow(
@@ -44,16 +75,20 @@ const generateSpeechFlow = ai.defineFlow(
         },
         prompt: query,
       });
+
       if (!media?.url) {
         throw new Error('No media returned from TTS model.');
       }
       
-      // The model returns audio/x-pcm;rate=24000, which might not be playable directly.
-      // We will try to send it as wav as browsers have better support.
-      const audioDataUri = media.url.replace('audio/x-pcm', 'audio/wav');
+      // Extract the base64 encoded PCM data from the data URI
+      const pcmBase64 = media.url.substring(media.url.indexOf(',') + 1);
+      const pcmBuffer = Buffer.from(pcmBase64, 'base64');
+      
+      // Convert PCM to WAV
+      const wavBase64 = await toWav(pcmBuffer);
 
       return {
-        audio: audioDataUri,
+        audio: `data:audio/wav;base64,${wavBase64}`,
       };
     } catch (err) {
         console.error('Error in generateSpeechFlow: ', err)
