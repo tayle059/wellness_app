@@ -192,7 +192,7 @@ export default function AppPage() {
             </TabsTrigger>
             <TabsTrigger value="breathe" className="py-3 text-sm sm:text-base rounded-lg flex items-center justify-center gap-2">
               <Wind className="w-5 h-5" /> Breathe
-            </Tabs-Trigger>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="meditate" className="mt-8">
