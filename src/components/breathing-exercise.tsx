@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
+import { Card, CardContent } from './ui/card';
 
 type Phase = 'idle' | 'inhale' | 'hold' | 'exhale';
 
