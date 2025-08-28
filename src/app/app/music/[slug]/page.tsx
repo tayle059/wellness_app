@@ -67,7 +67,7 @@ export default function MusicPlayerPage({ params }: { params: { slug: string } }
             </div>
             <div className="w-full max-w-md">
                 <div className="relative aspect-square mb-8 rounded-xl overflow-hidden shadow-2xl">
-                    <Image src={track.image} alt={track.title} fill style={{ objectFit: 'cover' }} data-ai-hint={track.aiHint} />
+                    <Image src={track.image} alt={track.title} width={600} height={600} className="object-cover w-full h-full" data-ai-hint={track.aiHint} />
                     <div className="absolute inset-0 bg-black/20" />
                 </div>
                 <h1 className="text-3xl font-headline font-bold text-center">{track.title}</h1>

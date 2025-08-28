@@ -84,7 +84,7 @@ export default function SleepPage() {
         {sleepStories.map((story) => (
             <Card key={story.title} className="overflow-hidden transition-all-slow hover:shadow-xl hover:-translate-y-1 border-none bg-card">
                 <CardHeader className="p-0 relative h-40">
-                <Image src={story.image} alt={story.title} fill style={{ objectFit: 'cover' }} data-ai-hint={story.aiHint}/>
+                <Image src={story.image} alt={story.title} width={600} height={400} className="object-cover w-full h-full" data-ai-hint={story.aiHint}/>
                 </CardHeader>
                 <CardContent className="p-4">
                 <CardTitle className="font-headline text-xl leading-tight mb-1">{story.title}</CardTitle>

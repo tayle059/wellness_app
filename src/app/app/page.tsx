@@ -110,7 +110,7 @@ function AppContent() {
             {recommendedContent.map((item) => (
                <Card key={item.title} className="overflow-hidden transition-all-slow hover:shadow-xl hover:-translate-y-1 border-none bg-card">
                <CardHeader className="p-0 relative h-40">
-                 <Image src={item.image} alt={item.title} fill style={{ objectFit: 'cover' }} data-ai-hint={item.aiHint} />
+                 <Image src={item.image} alt={item.title} width={600} height={400} className="object-cover w-full h-full" data-ai-hint={item.aiHint} />
                </CardHeader>
                <CardContent className="p-4">
                   <Badge variant="secondary" className="mb-2">{item.category}</Badge>

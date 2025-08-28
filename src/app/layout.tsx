@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn("font-body antialiased", fontSans.variable, fontSerif.variable)}>
+      <body className={cn("font-sans antialiased", fontSans.variable, fontSerif.variable)}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

@@ -100,7 +100,7 @@ export default function StoryPage() {
 
       {story.imageDataUri && (
          <div className="relative aspect-video w-full rounded-xl overflow-hidden mb-8 shadow-lg">
-            <Image src={story.imageDataUri} alt={story.title} fill style={{ objectFit: 'cover' }} />
+            <Image src={story.imageDataUri} alt={story.title} width={1280} height={720} className="object-cover w-full h-full" />
          </div>
       )}
       

@@ -83,7 +83,7 @@ export default function MeditatePage() {
             <Link key={meditation.slug} href={`/app/meditate/session/${meditation.slug}`} className="group">
               <Card className="overflow-hidden transition-all-slow hover:shadow-xl hover:-translate-y-1 border-none bg-card h-full flex flex-col">
                   <CardHeader className="p-0 relative h-40">
-                    <Image src={meditation.image} alt={meditation.title} fill style={{ objectFit: 'cover' }} data-ai-hint={meditation.aiHint} />
+                    <Image src={meditation.image} alt={meditation.title} width={600} height={400} className="object-cover w-full h-full" data-ai-hint={meditation.aiHint} />
                     <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                       <PlayCircle className="w-16 h-16 text-white" />
                     </div>

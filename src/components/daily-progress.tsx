@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Progress } from './ui/progress';
 import { Checkbox } from './ui/checkbox';
@@ -55,26 +55,59 @@ export function DailyProgress() {
         }
     }, []);
 
-    const handleHabitToggle = (habitId: string) => {
-        const newCompleted = completedHabits.includes(habitId)
-            ? completedHabits.filter(id => id !== habitId)
-            : [...completedHabits, habitId];
-        
-        setCompletedHabits(newCompleted);
-        const today = getTodayDateString();
-        localStorage.setItem('dailyProgress', JSON.stringify({ date: today, completed: newCompleted }));
-        
-        // Also update historical data
-        const history = JSON.parse(localStorage.getItem('habitHistory') || '{}');
-        history[today] = newCompleted;
-        localStorage.setItem('habitHistory', JSON.stringify(history));
-    };
+    const handleHabitToggle = useCallback((habitId: string) => {
+        setCompletedHabits(prevCompleted => {
+            const newCompleted = prevCompleted.includes(habitId)
+                ? prevCompleted.filter(id => id !== habitId)
+                : [...prevCompleted, habitId];
+
+            const today = getTodayDateString();
+            localStorage.setItem('dailyProgress', JSON.stringify({ date: today, completed: newCompleted }));
+            
+            // Also update historical data
+            const history = JSON.parse(localStorage.getItem('habitHistory') || '{}');
+            history[today] = newCompleted;
+            localStorage.setItem('habitHistory', JSON.stringify(history));
+            
+            return newCompleted;
+        });
+    }, []);
+
+    const progressPercentage = useMemo(() => {
+        if (selectedHabits.length === 0) return 0;
+        return (completedHabits.length / selectedHabits.length) * 100;
+    }, [completedHabits, selectedHabits]);
+
+    const motivationalMessage = useMemo(() => {
+        if (progressPercentage === 0) return "A new day, a fresh start!";
+        if (progressPercentage > 0 && progressPercentage < 50) return "You're on your way!";
+        if (progressPercentage >= 50 && progressPercentage < 100) return "Great progress, keep it up!";
+        if (progressPercentage === 100) return "Amazing work! All habits completed!";
+        return "";
+    }, [progressPercentage]);
+
+    const habitsToShow = useMemo(() => allHabits.filter(h => selectedHabits.includes(h.id)), [selectedHabits]);
 
     if (!isMounted) {
-        return null; // Or a loading skeleton
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Your Daily Progress</CardTitle>
+                    <CardDescription>Loading your habits...</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        <div className="h-4 bg-muted rounded-full w-full"></div>
+                        <div className="h-10 bg-muted rounded-lg w-full"></div>
+                        <div className="h-10 bg-muted rounded-lg w-full"></div>
+                        <div className="h-10 bg-muted rounded-lg w-full"></div>
+                    </div>
+                </CardContent>
+            </Card>
+        )
     }
 
-    if (selectedHabits.length === 0) {
+    if (habitsToShow.length === 0) {
         return (
             <Card className="text-center p-8">
                 <CardHeader>
@@ -87,24 +120,12 @@ export function DailyProgress() {
             </Card>
         );
     }
-    
-    const progressPercentage = (completedHabits.length / selectedHabits.length) * 100;
-    
-    const getMotivationalMessage = () => {
-        if (progressPercentage === 0) return "A new day, a fresh start!";
-        if (progressPercentage > 0 && progressPercentage < 50) return "You're on your way!";
-        if (progressPercentage >= 50 && progressPercentage < 100) return "Great progress, keep it up!";
-        if (progressPercentage === 100) return "Amazing work! All habits completed!";
-        return "";
-    }
-
-    const habitsToShow = allHabits.filter(h => selectedHabits.includes(h.id));
 
     return (
         <Card>
             <CardHeader>
                 <CardTitle>Your Daily Progress</CardTitle>
-                <CardDescription>{getMotivationalMessage()}</CardDescription>
+                <CardDescription>{motivationalMessage}</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="mb-6">
@@ -119,6 +140,7 @@ export function DailyProgress() {
                         return (
                             <motion.div
                                 key={habit.id}
+                                layout
                                 initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, x: -20 }}

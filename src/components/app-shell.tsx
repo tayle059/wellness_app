@@ -41,7 +41,7 @@ function SceneSelector() {
           {scenes.map((scene) => (
             <Card key={scene.title} className="overflow-hidden cursor-pointer group" onClick={() => setSelectedScene(scene)}>
               <CardHeader className="p-0 relative h-32">
-                <Image src={scene.still} alt={scene.title} fill style={{ objectFit: 'cover' }} />
+                <Image src={scene.still} alt={scene.title} width={400} height={225} className="object-cover w-full h-full" />
                 <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
               </CardHeader>
               <CardContent className="p-3">
@@ -126,9 +126,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
                         src={selectedScene.video}
                         alt={selectedScene.title}
                         fill
-                        style={{ objectFit: 'cover' }}
-                        className="opacity-40"
-                        unoptimized
+                        className="object-cover opacity-40"
                     />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />

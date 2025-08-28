@@ -7,42 +7,42 @@ import { createContext, useContext, useState, useEffect, useMemo } from 'react';
 const scenes = [
   {
     title: 'Jasper Lake Dawn',
-    still: 'https://picsum.photos/1920/1080?random=1',
+    still: 'https://picsum.photos/400/225?random=1',
     video: 'https://picsum.photos/1920/1080?random=1',
     // motion: 'Gentle parallax, slow camera drift right (+2deg)',
     // audio: 'Light wind, distant birds'
   },
   {
     title: 'Forest Rain',
-    still: 'https://picsum.photos/1920/1080?random=2',
+    still: 'https://picsum.photos/400/225?random=2',
     video: 'https://picsum.photos/1920/1080?random=2',
     // motion: 'Raindrop ripples on leaves, subtle sway',
     // audio: 'Steady rain, occasional thunder rumble'
   },
   {
     title: 'Moonlit Coast',
-    still: 'https://picsum.photos/1920/1080?random=3',
+    still: 'https://picsum.photos/400/225?random=3',
     video: 'https://picsum.photos/1920/1080?random=3',
     // motion: 'Slow waves rolling in, moon glimmer shifts',
     // audio: 'Gentle ocean waves, crickets'
   },
   {
     title: 'Golden Desert',
-    still: 'https://picsum.photos/1920/1080?random=4',
+    still: 'https://picsum.photos/400/225?random=4',
     video: 'https://picsum.photos/1920/1080?random=4',
     // motion: 'Heat haze effect, slow pan across dunes',
     // audio: 'Soft desert wind'
   },
   {
     title: 'Alpine Dusk',
-    still: 'https://picsum.photos/1920/1080?random=5',
+    still: 'https://picsum.photos/400/225?random=5',
     video: 'https://picsum.photos/1920/1080?random=5',
     // motion: 'Clouds moving slowly over peaks, alpenglow fades',
     // audio: 'Faint wind chimes, distant stream'
   },
   {
     title: 'City Overlook',
-    still: 'https://picsum.photos/1920/1080?random=6',
+    still: 'https://picsum.photos/400/225?random=6',
     video: 'https://picsum.photos/1920/1080?random=6',
     // motion: 'Car light trails (timelapse), subtle building light flicker',
     // audio: 'Distant city hum, soft traffic sounds'
@@ -91,7 +91,7 @@ export function SceneProvider({ children }: { children: React.ReactNode }) {
   
   const value = useMemo(() => ({
     scenes,
-    selectedScene: isMounted ? selectedScene : null,
+    selectedScene: isMounted ? selectedScene : scenes[0],
     setSelectedScene,
   }), [isMounted, selectedScene]);
 

@@ -54,7 +54,7 @@ export default function MusicPage() {
             <Link key={item.slug} href={`/app/music/${item.slug}`} className="group">
               <Card className="overflow-hidden transition-all-slow hover:shadow-xl hover:-translate-y-1 border-none bg-card h-full flex flex-col">
                   <CardHeader className="p-0 relative h-40">
-                    <Image src={item.image} alt={item.title} fill style={{ objectFit: 'cover' }} data-ai-hint={item.aiHint} />
+                    <Image src={item.image} alt={item.title} width={600} height={400} className="object-cover w-full h-full" data-ai-hint={item.aiHint} />
                     <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                       <Headphones className="w-12 h-12 text-white" />
                     </div>
