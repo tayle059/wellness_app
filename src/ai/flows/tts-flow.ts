@@ -9,7 +9,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
-import wav from 'wav';
 
 const GenerateSpeechInputSchema = z.string();
 export type GenerateSpeechInput = z.infer<typeof GenerateSpeechInputSchema>;
@@ -23,35 +22,6 @@ export async function generateSpeech(
   input: GenerateSpeechInput
 ): Promise<GenerateSpeechOutput> {
   return generateSpeechFlow(input);
-}
-
-async function toWav(
-  pcmData: Buffer,
-  channels = 1,
-  rate = 24000,
-  sampleWidth = 2
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const writer = new wav.Writer({
-      channels,
-      sampleRate: rate,
-      bitDepth: sampleWidth * 8,
-    });
-
-    const bufs: any[] = [];
-    writer.on('error', err => {
-      reject(err);
-    });
-    writer.on('data', function (d) {
-      bufs.push(d);
-    });
-    writer.on('end', function () {
-      resolve(Buffer.concat(bufs).toString('base64'));
-    });
-
-    writer.write(pcmData);
-    writer.end();
-  });
 }
 
 const generateSpeechFlow = ai.defineFlow(
@@ -77,13 +47,13 @@ const generateSpeechFlow = ai.defineFlow(
       if (!media?.url) {
         throw new Error('No media returned from TTS model.');
       }
-      const audioBuffer = Buffer.from(
-        media.url.substring(media.url.indexOf(',') + 1),
-        'base64'
-      );
-      const wavData = await toWav(audioBuffer);
+      
+      // The model returns audio/x-pcm;rate=24000, which might not be playable directly.
+      // We will try to send it as wav as browsers have better support.
+      const audioDataUri = media.url.replace('audio/x-pcm', 'audio/wav');
+
       return {
-        audio: 'data:audio/wav;base64,' + wavData,
+        audio: audioDataUri,
       };
     } catch (err) {
         console.error('Error in generateSpeechFlow: ', err)
