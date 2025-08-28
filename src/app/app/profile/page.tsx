@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   ChartContainer,
@@ -14,11 +16,12 @@ import { Award, Clock, TrendingUp } from 'lucide-react';
 export default function ProfilePage() {
   const [userName, setUserName] = useState('');
   const [chartData, setChartData] = useState<any[]>([]);
+  const router = useRouter();
 
   useEffect(() => {
     const name = localStorage.getItem('userName') || 'Sloth';
     setUserName(name);
-    
+
     // Generate chart data on the client to avoid hydration mismatch
     const data = [
       { day: 'Mon', minutes: Math.floor(Math.random() * 60) },
@@ -31,6 +34,13 @@ export default function ProfilePage() {
     ];
     setChartData(data);
   }, []);
+
+  const handleResetOnboarding = () => {
+    localStorage.removeItem('onboardingComplete');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userGoals');
+    router.push('/onboarding');
+  };
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
@@ -83,7 +93,7 @@ export default function ProfilePage() {
         </Card>
       </div>
 
-      <Card>
+      <Card className="mb-12">
         <CardHeader>
           <CardTitle>This Week's Activity</CardTitle>
         </CardHeader>
@@ -129,6 +139,11 @@ export default function ProfilePage() {
           )}
         </CardContent>
       </Card>
+      <div className="flex justify-center">
+        <Button variant="outline" onClick={handleResetOnboarding}>
+          Reset Onboarding
+        </Button>
+      </div>
     </div>
   );
 }
