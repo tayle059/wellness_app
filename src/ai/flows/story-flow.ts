@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A flow for generating personalized sleep stories.
@@ -62,17 +63,22 @@ const generateStoryFlow = ai.defineFlow(
     if (!story) {
         throw new Error('Failed to generate story content.');
     }
-
-    const { media } = await ai.generate({
-        model: 'googleai/imagen-4.0-fast-generate-001',
-        prompt: story.imagePrompt,
-    });
-    const imageDataUri = media?.url;
+    
+    let imageDataUri = '';
+    try {
+        const { media } = await ai.generate({
+            model: 'googleai/imagen-4.0-fast-generate-001',
+            prompt: story.imagePrompt,
+        });
+        imageDataUri = media?.url || '';
+    } catch (err) {
+        console.warn('Image generation failed. Continuing without an image.', err);
+    }
 
     return {
         id: uuidv4(),
         ...story,
-        imageDataUri: imageDataUri || '',
+        imageDataUri: imageDataUri,
     };
   }
 );
