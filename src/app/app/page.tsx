@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BreathingExercise } from '@/components/breathing-exercise';
 import { Badge } from '@/components/ui/badge';
 import { StoryGenerator } from '@/components/story-generator';
+import { DailyThought } from '@/components/daily-thought';
 
 const meditations = [
   {
@@ -135,6 +136,10 @@ export default function AppPage() {
           </div>
           {userName && <p className="font-headline text-2xl text-muted-foreground mt-4 sm:mt-0">Hey, {userName}!</p>}
         </header>
+
+        <div className="mb-12">
+          <DailyThought />
+        </div>
 
         {recommendedContent.length > 0 && (
           <div className="mb-12">
