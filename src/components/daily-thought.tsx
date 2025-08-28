@@ -42,7 +42,7 @@ export function DailyThought() {
   }, []);
 
   return (
-    <div className="relative rounded-xl border-2 border-dashed border-accent/50 bg-primary/5 p-6 text-center shadow-sm transition-all-slow hover:border-accent hover:bg-primary/10">
+    <div className="relative rounded-xl border-2 border-accent/50 bg-primary/5 p-6 text-center shadow-sm transition-all-slow hover:border-accent hover:bg-primary/10">
       <h2 className="mb-4 text-2xl font-headline font-bold text-primary">
         Daily Reflection
       </h2>
