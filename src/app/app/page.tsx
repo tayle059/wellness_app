@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { BedDouble, BrainCircuit, Wind, Clock, Leaf, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { BedDouble, BrainCircuit, Wind, Clock, Leaf, Sparkles, User } from 'lucide-react';
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -10,6 +11,7 @@ import { BreathingExercise } from '@/components/breathing-exercise';
 import { Badge } from '@/components/ui/badge';
 import { StoryGenerator } from '@/components/story-generator';
 import { DailyThought } from '@/components/daily-thought';
+import { Button } from '@/components/ui/button';
 
 const meditations = [
   {
@@ -134,7 +136,15 @@ export default function AppPage() {
               <p className="text-lg text-muted-foreground mt-2">Your cozy corner for chilling out.</p>
             </div>
           </div>
-          {userName && <p className="font-headline text-2xl text-muted-foreground mt-4 sm:mt-0">Hey, {userName}!</p>}
+          <div className="flex items-center gap-4 mt-4 sm:mt-0">
+            {userName && <p className="font-headline text-2xl text-muted-foreground">Hey, {userName}!</p>}
+            <Link href="/app/profile">
+              <Button variant="ghost" size="icon" className="rounded-full">
+                <User />
+                <span className="sr-only">Profile</span>
+              </Button>
+            </Link>
+          </div>
         </header>
 
         <div className="mb-12">
