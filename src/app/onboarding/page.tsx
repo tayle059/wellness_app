@@ -69,9 +69,9 @@ export default function OnboardingPage() {
             className="flex flex-col items-center text-center"
           >
             <Leaf className="w-48 h-48 mb-6 text-primary-foreground" />
-            <h1 className="text-4xl font-headline font-bold text-primary-foreground mb-4">Welcome to Slothscape</h1>
-            <p className="text-lg text-primary-foreground/80 mb-8 max-w-md">Ready to chill? Let's get you set up. No rush.</p>
-            <Button onClick={handleNext} size="lg">Let's Go (Slowly)</Button>
+            <h1 className="text-4xl font-headline font-bold text-primary-foreground mb-4">Welcome to Serene</h1>
+            <p className="text-lg text-primary-foreground/80 mb-8 max-w-md">Ready to find your calm? Let's get you set up.</p>
+            <Button onClick={handleNext} size="lg">Let's Begin</Button>
           </motion.div>
         );
       case 'name':
@@ -86,7 +86,7 @@ export default function OnboardingPage() {
             className="flex flex-col items-center text-center w-full max-w-sm"
           >
             <h2 className="text-3xl font-headline font-bold text-primary-foreground mb-4">What do your friends call you?</h2>
-            <p className="text-md text-primary-foreground/80 mb-8">We'll use this to make your chill zone feel more like... yours.</p>
+            <p className="text-md text-primary-foreground/80 mb-8">We'll use this to make your space feel more like yours.</p>
             <Input
               type="text"
               value={name}
@@ -108,8 +108,8 @@ export default function OnboardingPage() {
             transition={pageTransition}
             className="flex flex-col items-center text-center w-full max-w-lg"
           >
-            <h2 className="text-3xl font-headline font-bold text-primary-foreground mb-4">What's the vibe, {name}?</h2>
-            <p className="text-md text-primary-foreground/80 mb-8">Pick what you're aiming for. Or don't. It's your escape.</p>
+            <h2 className="text-3xl font-headline font-bold text-primary-foreground mb-4">What are you hoping to find, {name}?</h2>
+            <p className="text-md text-primary-foreground/80 mb-8">Select your goals. This will help us personalize your experience.</p>
             <div className="grid grid-cols-2 gap-4 w-full">
               {goals.map(goal => (
                 <Card
@@ -125,7 +125,7 @@ export default function OnboardingPage() {
                 </Card>
               ))}
             </div>
-            <Button onClick={handleNext} size="lg" disabled={selectedGoals.length === 0} className="mt-8">Enter the Slothscape</Button>
+            <Button onClick={handleNext} size="lg" disabled={selectedGoals.length === 0} className="mt-8">Enter Serene</Button>
           </motion.div>
         );
     }

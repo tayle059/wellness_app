@@ -88,7 +88,7 @@ function MainNav() {
         <aside className="fixed top-0 left-0 h-screen w-64 bg-background border-r z-10 flex-col hidden sm:flex">
             <div className="p-4 flex items-center gap-2 border-b">
                 <Leaf className="w-8 h-8 text-primary" />
-                <h1 className="text-2xl font-headline font-bold">Slothscape</h1>
+                <h1 className="text-2xl font-headline font-bold">Serene</h1>
             </div>
             <nav className="flex flex-col p-4 space-y-2">
                 {navItems.map((item) => (
@@ -136,7 +136,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
                  <header className="flex items-center justify-between p-4 border-b">
                     <div className="flex items-center gap-2">
                         <Leaf className="w-8 h-8 text-primary" />
-                        <h1 className="text-2xl font-headline font-bold">Slothscape</h1>
+                        <h1 className="text-2xl font-headline font-bold">Serene</h1>
                     </div>
                     <div className="flex items-center gap-2">
                         <SceneSelector />

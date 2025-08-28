@@ -4,8 +4,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'Slothscape',
-  description: 'Slow down, relax, and find your calm in the Slothscape.',
+  title: 'Serene',
+  description: 'Slow down, relax, and find your calm in Serene.',
 };
 
 export default function RootLayout({

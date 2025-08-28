@@ -12,8 +12,8 @@ import {z} from 'zod';
 const GenerateQuoteOutputSchema = z.object({
   quote: z
     .string()
-    .describe('The witty and relaxing quote.'),
-  author: z.string().describe("The author of the quote, which should be 'The Slothscape Sloth'."),
+    .describe('A short, insightful quote about mindfulness or inner peace.'),
+  author: z.string().describe("The author of the quote, which should be 'Serene'. Alternatively, attribute it to a known philosopher or thinker if appropriate."),
 });
 export type GenerateQuoteOutput = z.infer<typeof GenerateQuoteOutputSchema>;
 
@@ -24,11 +24,11 @@ export async function generateQuote(): Promise<GenerateQuoteOutput> {
 const prompt = ai.definePrompt({
   name: 'generateQuotePrompt',
   output: {schema: GenerateQuoteOutputSchema},
-  prompt: `You are the witty and wise mascot for an app called Slothscape.
+  prompt: `You are a calm and insightful guide for an app called Serene.
 
-  Your task is to generate a short, one-sentence "Daily Sloth-Thought". It should be a quote that is both relaxing and gently humorous, in the spirit of taking things slow.
+  Your task is to generate a short, one-sentence quote for the user's daily reflection. The quote should be about mindfulness, inner peace, or finding calm in everyday life.
 
-  The author of the quote should always be "The Slothscape Sloth".
+  The author can be "Serene" or a well-known philosopher or thinker (e.g., "Lao Tzu", "Rumi"). Keep the tone gentle and inspiring.
   `,
 });
 

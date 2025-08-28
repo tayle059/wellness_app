@@ -29,8 +29,8 @@ export function DailyThought() {
       });
       // Set a fallback quote on error
       setDailyQuote({
-        quote: "Even the fastest sloth is still a sloth. It's all about perspective.",
-        author: "The Slothscape Sloth"
+        quote: "The quieter you become, the more you are able to hear.",
+        author: "Rumi"
       });
     } finally {
       setIsLoading(false);
@@ -44,7 +44,7 @@ export function DailyThought() {
   return (
     <div className="relative rounded-xl border-2 border-dashed border-accent/50 bg-primary/5 p-6 text-center shadow-sm transition-all-slow hover:border-accent hover:bg-primary/10">
       <h2 className="mb-4 text-2xl font-headline font-bold text-primary">
-        A Daily Sloth-Thought
+        Daily Reflection
       </h2>
       {isLoading ? (
         <div className="space-y-2">
