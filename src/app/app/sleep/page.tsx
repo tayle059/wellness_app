@@ -1,8 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { Sparkles } from "lucide-react";
 
 const sleepStories = [
     {
@@ -62,23 +59,6 @@ export default function SleepPage() {
             <h1 className="text-4xl font-headline font-bold">Sleep</h1>
             <p className="text-lg text-muted-foreground mt-2">Drift off to our collection of soothing sleep stories.</p>
         </header>
-
-        <div className="mb-12">
-            <Card className="bg-primary/10 border-primary/20">
-                <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                        <Sparkles className="w-8 h-8 text-primary" />
-                        <div>
-                            <h3 className="text-xl font-bold font-headline">Create Your Own Story</h3>
-                            <p className="text-muted-foreground">Let our AI craft a personalized sleep story just for you.</p>
-                        </div>
-                    </div>
-                    <Button asChild>
-                        <Link href="/app/sleep/generate">Get Started</Link>
-                    </Button>
-                </CardContent>
-            </Card>
-        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {sleepStories.map((story) => (

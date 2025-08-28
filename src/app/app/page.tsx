@@ -8,7 +8,6 @@ import { Sparkles } from 'lucide-react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { BreathingExercise } from '@/components/breathing-exercise';
 import { Badge } from '@/components/ui/badge';
-import { DailyThought } from '@/components/daily-thought';
 import { SceneProvider } from '@/hooks/use-scene';
 import { DailyProgress } from '@/components/daily-progress';
 
@@ -16,6 +15,7 @@ import { DailyProgress } from '@/components/daily-progress';
 const meditations = [
   {
     title: 'Morning Gratitude',
+    slug: 'morning-gratitude',
     duration: '10 min',
     category: 'Mindfulness',
     image: 'https://picsum.photos/600/400',
@@ -23,6 +23,7 @@ const meditations = [
   },
   {
     title: 'Stress Relief',
+    slug: 'stress-relief',
     duration: '15 min',
     category: 'Anxiety',
     image: 'https://picsum.photos/600/401',
@@ -30,6 +31,7 @@ const meditations = [
   },
   {
     title: 'Focus and Concentration',
+    slug: 'focus-and-concentration',
     duration: '5 min',
     category: 'Productivity',
     image: 'https://picsum.photos/600/402',
@@ -73,10 +75,29 @@ const goalCategoryMapping: { [key: string]: string[] } = {
   'Practice Gratitude': ['Mindfulness'],
 };
 
+function WelcomeMessage() {
+    const [userName, setUserName] = useState('');
+    useEffect(() => {
+        const name = localStorage.getItem('userName') || 'there';
+        setUserName(name);
+    }, []);
+    return (
+        <div className="relative rounded-xl border border-accent/50 bg-primary/5 p-6 text-center shadow-sm transition-all-slow hover:border-accent hover:bg-primary/10">
+            <h2 className="mb-2 text-2xl font-headline font-bold text-primary">
+                Welcome back, {userName}!
+            </h2>
+            <p className="text-muted-foreground">Ready to find your moment of calm?</p>
+        </div>
+    )
+}
+
 function AppContent() {
   const [userGoals, setUserGoals] = useState<string[]>([]);
+  const [userName, setUserName] = useState('');
 
   useEffect(() => {
+    const name = localStorage.getItem('userName') || 'there';
+    setUserName(name);
     const goals = localStorage.getItem('userGoals');
     if (goals) {
       setUserGoals(JSON.parse(goals));
@@ -97,7 +118,7 @@ function AppContent() {
       </div>
 
       <div className="mb-12">
-        <DailyThought />
+        <WelcomeMessage />
       </div>
 
       {recommendedContent.length > 0 && (
