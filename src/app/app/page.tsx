@@ -1,5 +1,8 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { BedDouble, BrainCircuit, Wind, Clock, Leaf } from 'lucide-react';
+import { BedDouble, BrainCircuit, Wind, Clock, Leaf, Sparkles } from 'lucide-react';
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -35,6 +38,20 @@ const meditations = [
     image: 'https://picsum.photos/600/403',
     aiHint: 'forest path'
   },
+  {
+    title: 'Mindful Eating',
+    duration: '7 min',
+    category: 'Mindfulness',
+    image: 'https://picsum.photos/600/408',
+    aiHint: 'healthy food'
+  },
+  {
+    title: 'Confidence Boost',
+    duration: '12 min',
+    category: 'Self-Esteem',
+    image: 'https://picsum.photos/600/409',
+    aiHint: 'confident person'
+  }
 ];
 
 const sleepStories = [
@@ -42,6 +59,7 @@ const sleepStories = [
     title: 'Enchanted Forest',
     duration: '30 min',
     author: 'Jane Doe',
+    category: 'Sleep',
     image: 'https://picsum.photos/600/404',
     aiHint: 'fantasy forest'
   },
@@ -49,6 +67,7 @@ const sleepStories = [
     title: 'Cosmic Voyage',
     duration: '45 min',
     author: 'John Smith',
+    category: 'Sleep',
     image: 'https://picsum.photos/600/405',
     aiHint: 'starry galaxy'
   },
@@ -56,6 +75,7 @@ const sleepStories = [
     title: 'The Whispering River',
     duration: '25 min',
     author: 'Emily White',
+    category: 'Sleep',
     image: 'https://picsum.photos/600/406',
     aiHint: 'calm river'
   },
@@ -63,22 +83,86 @@ const sleepStories = [
     title: 'A Night in the Castle',
     duration: '40 min',
     author: 'Alex Green',
+    category: 'Sleep',
     image: 'https://picsum.photos/600/407',
     aiHint: 'moonlit castle'
   },
 ];
 
+const goalCategoryMapping: { [key: string]: string[] } = {
+  'Reduce Stress': ['Anxiety', 'Mindfulness'],
+  'Improve Sleep': ['Sleep'],
+  'Increase Focus': ['Productivity'],
+  'Manage Anxiety': ['Anxiety', 'Mindfulness'],
+  'Build Self-Esteem': ['Self-Esteem'],
+  'Practice Gratitude': ['Mindfulness'],
+};
+
+
 export default function AppPage() {
+  const [userName, setUserName] = useState('');
+  const [userGoals, setUserGoals] = useState<string[]>([]);
+
+  useEffect(() => {
+    const name = localStorage.getItem('userName');
+    const goals = localStorage.getItem('userGoals');
+    if (name) {
+      setUserName(name);
+    }
+    if (goals) {
+      setUserGoals(JSON.parse(goals));
+    }
+  }, []);
+
+  const recommendedContent = [...meditations, ...sleepStories].filter(item => {
+    if (!userGoals.length) return true; // Show all if no goals are set
+    const relevantCategories = userGoals.flatMap(goal => goalCategoryMapping[goal] || []);
+    return relevantCategories.includes(item.category);
+  }).slice(0, 4);
+
+
   return (
     <main className="bg-background min-h-screen text-foreground transition-all-slow">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <header className="flex flex-col sm:flex-row items-center justify-center mb-8 text-center sm:text-left">
-          <Leaf className="w-24 h-24 mb-4 sm:mb-0 sm:mr-6 text-primary transition-transform duration-500 hover:rotate-6" />
-          <div>
-            <h1 className="font-headline text-5xl md:text-6xl font-bold text-gray-800 dark:text-gray-100">Slothscape</h1>
-            <p className="text-lg text-muted-foreground mt-2">Your cozy corner for chilling out.</p>
+        <header className="flex flex-col sm:flex-row items-center justify-between mb-8 text-center sm:text-left">
+          <div className="flex items-center">
+            <Leaf className="w-16 h-16 mb-4 sm:mb-0 sm:mr-4 text-primary transition-transform duration-500 hover:rotate-6" />
+            <div>
+              <h1 className="font-headline text-5xl md:text-6xl font-bold text-gray-800 dark:text-gray-100">Slothscape</h1>
+              <p className="text-lg text-muted-foreground mt-2">Your cozy corner for chilling out.</p>
+            </div>
           </div>
+          {userName && <p className="font-headline text-2xl text-muted-foreground mt-4 sm:mt-0">Hey, {userName}!</p>}
         </header>
+
+        {recommendedContent.length > 0 && (
+          <div className="mb-12">
+            <h2 className="text-3xl font-headline font-bold flex items-center gap-2 mb-6">
+              <Sparkles className="w-7 h-7 text-accent" />
+              Just for You
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {recommendedContent.map((item) => (
+                 <Card key={item.title} className="overflow-hidden transition-all-slow hover:shadow-xl hover:-translate-y-1 border-none bg-card">
+                 <CardHeader className="p-0 relative h-40">
+                   <Image src={item.image} alt={item.title} fill style={{ objectFit: 'cover' }} data-ai-hint={item.aiHint} />
+                 </CardHeader>
+                 <CardContent className="p-4">
+                    <Badge variant="secondary" className="mb-2">{item.category}</Badge>
+                    <CardTitle className="font-headline text-xl leading-tight">{item.title}</CardTitle>
+                    {'author' in item && <p className="text-sm text-muted-foreground">by {(item as any).author}</p>}
+                 </CardContent>
+                 <CardFooter className="p-4 pt-0">
+                   <div className="flex items-center text-muted-foreground text-sm">
+                     <Clock className="w-4 h-4 mr-1.5" />
+                     <span>{item.duration}</span>
+                   </div>
+                 </CardFooter>
+               </Card>
+              ))}
+            </div>
+          </div>
+        )}
 
         <Tabs defaultValue="meditate" className="w-full max-w-5xl mx-auto">
           <TabsList className="grid w-full grid-cols-3 bg-primary/10 rounded-xl p-1 h-auto">
@@ -143,3 +227,5 @@ export default function AppPage() {
     </main>
   );
 }
+
+    
