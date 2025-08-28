@@ -6,20 +6,28 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader } from 'lucide-react';
+import { Loader, Volume2, Waves } from 'lucide-react';
 import {
   generateStory,
   type GenerateStoryOutput,
 } from '@/ai/flows/story-flow';
+import {
+  generateSpeech,
+  type GenerateSpeechOutput,
+} from '@/ai/flows/tts-flow';
 
 export function StoryGenerator() {
   const [prompt, setPrompt] = useState('');
   const [generatedStory, setGeneratedStory] =
     useState<GenerateStoryOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [storyAudio, setStoryAudio] = useState<GenerateSpeechOutput | null>(
+    null
+  );
+  const [isGeneratingStory, setIsGeneratingStory] = useState(false);
+  const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
   const { toast } = useToast();
 
-  const handleGenerate = async () => {
+  const handleGenerateStory = async () => {
     if (!prompt) {
       toast({
         title: 'Hold your sloths!',
@@ -28,8 +36,9 @@ export function StoryGenerator() {
       });
       return;
     }
-    setIsLoading(true);
+    setIsGeneratingStory(true);
     setGeneratedStory(null);
+    setStoryAudio(null);
     try {
       const storyOutput = await generateStory({ prompt });
       setGeneratedStory(storyOutput);
@@ -42,7 +51,29 @@ export function StoryGenerator() {
         variant: 'destructive',
       });
     } finally {
-      setIsLoading(false);
+      setIsGeneratingStory(false);
+    }
+  };
+
+  const handleGenerateAudio = async () => {
+    if (!generatedStory) return;
+
+    setIsGeneratingAudio(true);
+    try {
+      const audioOutput = await generateSpeech(
+        `${generatedStory.title}. ${generatedStory.story}`
+      );
+      setStoryAudio(audioOutput);
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: 'Could not generate audio.',
+        description:
+          'There was a problem creating the audio for this story. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsGeneratingAudio(false);
     }
   };
 
@@ -62,10 +93,10 @@ export function StoryGenerator() {
             value={prompt}
             onChange={e => setPrompt(e.target.value)}
             placeholder="e.g., a sloth who opens a teashop in the clouds"
-            disabled={isLoading}
+            disabled={isGeneratingStory}
           />
-          <Button onClick={handleGenerate} disabled={isLoading}>
-            {isLoading ? (
+          <Button onClick={handleGenerateStory} disabled={isGeneratingStory}>
+            {isGeneratingStory ? (
               <>
                 <Loader className="mr-2 h-4 w-4 animate-spin" />
                 Dreaming...
@@ -83,7 +114,33 @@ export function StoryGenerator() {
             transition={{ duration: 0.5 }}
             className="prose prose-sm sm:prose-base max-w-none rounded-lg border bg-background/50 p-4"
           >
-            <h3 className="font-headline text-2xl">{generatedStory.title}</h3>
+            <div className="flex justify-between items-start">
+              <h3 className="font-headline text-2xl">{generatedStory.title}</h3>
+              {!storyAudio && (
+                <Button
+                  onClick={handleGenerateAudio}
+                  disabled={isGeneratingAudio}
+                  size="sm"
+                  variant="outline"
+                  className="mt-0"
+                >
+                  {isGeneratingAudio ? (
+                    <Waves className="mr-2 h-4 w-4 animate-pulse" />
+                  ) : (
+                    <Volume2 className="mr-2 h-4 w-4" />
+                  )}
+                  Listen
+                </Button>
+              )}
+            </div>
+
+            {storyAudio && (
+              <audio controls className="w-full mt-2 mb-4">
+                <source src={storyAudio.audio} type="audio/wav" />
+                Your browser does not support the audio element.
+              </audio>
+            )}
+
             {generatedStory.story.split('\n').map((paragraph, index) => (
               <p key={index} className="mb-4">
                 {paragraph}
