@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
 import { generateQuote, type GenerateQuoteOutput } from '@/ai/flows/quote-flow';
-import { useToast } from './hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Button } from './ui/button';
 import { Skeleton } from './ui/skeleton';
 
