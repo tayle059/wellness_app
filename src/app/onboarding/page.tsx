@@ -3,12 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { SlothLogo } from '@/components/sloth-logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { Check } from 'lucide-react';
+import { Check, Leaf } from 'lucide-react';
 
 const steps = ['welcome', 'name', 'goals'];
 
@@ -69,7 +68,7 @@ export default function OnboardingPage() {
             transition={pageTransition}
             className="flex flex-col items-center text-center"
           >
-            <SlothLogo className="w-48 h-48 mb-6" />
+            <Leaf className="w-48 h-48 mb-6 text-primary-foreground" />
             <h1 className="text-4xl font-headline font-bold text-primary-foreground mb-4">Welcome to Slothscape</h1>
             <p className="text-lg text-primary-foreground/80 mb-8 max-w-md">Ready to chill? Let's get you set up. No rush.</p>
             <Button onClick={handleNext} size="lg">Let's Go (Slowly)</Button>

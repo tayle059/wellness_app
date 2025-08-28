@@ -1,9 +1,8 @@
 import Image from 'next/image';
-import { BedDouble, BrainCircuit, Wind, Clock } from 'lucide-react';
+import { BedDouble, BrainCircuit, Wind, Clock, Leaf } from 'lucide-react';
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { SlothLogo } from '@/components/sloth-logo';
 import { BreathingExercise } from '@/components/breathing-exercise';
 import { Badge } from '@/components/ui/badge';
 
@@ -74,7 +73,7 @@ export default function AppPage() {
     <main className="bg-background min-h-screen text-foreground transition-all-slow">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <header className="flex flex-col sm:flex-row items-center justify-center mb-8 text-center sm:text-left">
-          <SlothLogo className="w-24 h-24 mb-4 sm:mb-0 sm:mr-6 transition-transform duration-500 hover:rotate-6" />
+          <Leaf className="w-24 h-24 mb-4 sm:mb-0 sm:mr-6 text-primary transition-transform duration-500 hover:rotate-6" />
           <div>
             <h1 className="font-headline text-5xl md:text-6xl font-bold text-gray-800 dark:text-gray-100">Slothscape</h1>
             <p className="text-lg text-muted-foreground mt-2">Your cozy corner for chilling out.</p>
