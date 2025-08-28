@@ -8,6 +8,7 @@ import {
   User,
   Settings,
   Leaf,
+  ListChecks,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -59,6 +60,7 @@ const navItems = [
     { href: '/app/meditate', label: 'Meditate', icon: BrainCircuit },
     { href: '/app/sleep', label: 'Sleep', icon: BedDouble },
     { href: '/app/music', label: 'Music', icon: Music },
+    { href: '/app/habits', label: 'Habits', icon: ListChecks },
     { href: '/app/profile', label: 'Profile', icon: User },
 ];
 
