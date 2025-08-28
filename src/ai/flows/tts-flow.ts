@@ -69,7 +69,7 @@ const generateSpeechFlow = ai.defineFlow(
           responseModalities: ['AUDIO'],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: {voiceName: 'Rasalgethi'},
+              prebuiltVoiceConfig: {voiceName: 'Umbriel'},
             },
           },
         },
