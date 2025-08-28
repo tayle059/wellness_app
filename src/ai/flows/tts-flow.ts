@@ -61,27 +61,36 @@ const generateSpeechFlow = ai.defineFlow(
     outputSchema: GenerateSpeechOutputSchema,
   },
   async query => {
-    const {media} = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-preview-tts',
-      config: {
-        responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: {voiceName: 'Algenib'},
+    try {
+      const {media} = await ai.generate({
+        model: 'googleai/gemini-2.5-flash-preview-tts',
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {voiceName: 'Algenib'},
+            },
           },
         },
-      },
-      prompt: query,
-    });
-    if (!media) {
-      throw new Error('no media returned');
+        prompt: query,
+      });
+      if (!media?.url) {
+        throw new Error('No media returned from TTS model.');
+      }
+      const audioBuffer = Buffer.from(
+        media.url.substring(media.url.indexOf(',') + 1),
+        'base64'
+      );
+      const wavData = await toWav(audioBuffer);
+      return {
+        audio: 'data:audio/wav;base64,' + wavData,
+      };
+    } catch (err) {
+        console.error('Error in generateSpeechFlow: ', err)
+        if (err instanceof Error) {
+            throw new Error(`Failed to generate speech: ${err.message}`);
+        }
+        throw new Error('An unknown error occurred during speech generation.');
     }
-    const audioBuffer = Buffer.from(
-      media.url.substring(media.url.indexOf(',') + 1),
-      'base64'
-    );
-    return {
-      audio: 'data:audio/wav;base64,' + (await toWav(audioBuffer)),
-    };
   }
 );
