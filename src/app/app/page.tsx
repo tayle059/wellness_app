@@ -76,8 +76,8 @@ export default function AppPage() {
         <header className="flex flex-col sm:flex-row items-center justify-center mb-8 text-center sm:text-left">
           <SlothLogo className="w-24 h-24 mb-4 sm:mb-0 sm:mr-6 transition-transform duration-500 hover:rotate-6" />
           <div>
-            <h1 className="font-headline text-5xl md:text-6xl font-bold text-gray-800 dark:text-gray-100">Slothful Slumber</h1>
-            <p className="text-lg text-muted-foreground mt-2">Your oasis of calm and tranquility.</p>
+            <h1 className="font-headline text-5xl md:text-6xl font-bold text-gray-800 dark:text-gray-100">Slothscape</h1>
+            <p className="text-lg text-muted-foreground mt-2">Your cozy corner for chilling out.</p>
           </div>
         </header>
 

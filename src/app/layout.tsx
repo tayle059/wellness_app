@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Slothful Slumber',
-  description: 'Find your calm. Welcome to a space of peace and tranquility.',
+  title: 'Slothscape',
+  description: 'Slow down, relax, and find your calm in the Slothscape.',
 };
 
 export default function RootLayout({

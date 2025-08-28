@@ -70,9 +70,9 @@ export default function OnboardingPage() {
             className="flex flex-col items-center text-center"
           >
             <SlothLogo className="w-48 h-48 mb-6" />
-            <h1 className="text-4xl font-headline font-bold text-primary-foreground mb-4">Welcome to Slothful Slumber</h1>
-            <p className="text-lg text-primary-foreground/80 mb-8 max-w-md">Find your calm. Welcome to a space of peace and tranquility.</p>
-            <Button onClick={handleNext} size="lg">Get Started</Button>
+            <h1 className="text-4xl font-headline font-bold text-primary-foreground mb-4">Welcome to Slothscape</h1>
+            <p className="text-lg text-primary-foreground/80 mb-8 max-w-md">Ready to chill? Let's get you set up. No rush.</p>
+            <Button onClick={handleNext} size="lg">Let's Go (Slowly)</Button>
           </motion.div>
         );
       case 'name':
@@ -86,13 +86,13 @@ export default function OnboardingPage() {
             transition={pageTransition}
             className="flex flex-col items-center text-center w-full max-w-sm"
           >
-            <h2 className="text-3xl font-headline font-bold text-primary-foreground mb-4">What should we call you?</h2>
-            <p className="text-md text-primary-foreground/80 mb-8">This will be used to personalize your experience.</p>
+            <h2 className="text-3xl font-headline font-bold text-primary-foreground mb-4">What do your friends call you?</h2>
+            <p className="text-md text-primary-foreground/80 mb-8">We'll use this to make your chill zone feel more like... yours.</p>
             <Input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Enter your name"
+              placeholder="Enter your name or nickname"
               className="w-full text-center text-lg h-12"
             />
             <Button onClick={handleNext} size="lg" disabled={!name} className="mt-8">Continue</Button>
@@ -109,8 +109,8 @@ export default function OnboardingPage() {
             transition={pageTransition}
             className="flex flex-col items-center text-center w-full max-w-lg"
           >
-            <h2 className="text-3xl font-headline font-bold text-primary-foreground mb-4">What brings you here, {name}?</h2>
-            <p className="text-md text-primary-foreground/80 mb-8">Select your goals to personalize your journey. (Choose as many as you like)</p>
+            <h2 className="text-3xl font-headline font-bold text-primary-foreground mb-4">What's the vibe, {name}?</h2>
+            <p className="text-md text-primary-foreground/80 mb-8">Pick what you're aiming for. Or don't. It's your escape.</p>
             <div className="grid grid-cols-2 gap-4 w-full">
               {goals.map(goal => (
                 <Card
@@ -126,7 +126,7 @@ export default function OnboardingPage() {
                 </Card>
               ))}
             </div>
-            <Button onClick={handleNext} size="lg" disabled={selectedGoals.length === 0} className="mt-8">Finish Setup</Button>
+            <Button onClick={handleNext} size="lg" disabled={selectedGoals.length === 0} className="mt-8">Enter the Slothscape</Button>
           </motion.div>
         );
     }
