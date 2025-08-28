@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { notFound, useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ArrowLeft, BookOpen, Volume2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
@@ -11,7 +11,7 @@ import { generateMeditation, GenerateMeditationOutput } from '@/ai/flows/meditat
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AudioPlayer } from '@/components/audio-player';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription } from '@/components/ui/card';
 
 const meditationThemes: Record<string, string> = {
     'morning-gratitude': 'Morning Gratitude',
@@ -116,7 +116,14 @@ export default function MeditationSessionPage() {
 
                 <Card className="mb-8">
                     <CardContent className="p-4">
-                         <AudioPlayer src={session.audioDataUri} />
+                        {session.audioDataUri ? (
+                            <AudioPlayer src={session.audioDataUri} />
+                        ) : (
+                            <div className="flex flex-col items-center justify-center text-center p-4">
+                                <VolumeX className="w-10 h-10 text-muted-foreground mb-2" />
+                                <CardDescription>Audio is unavailable right now, but you can read the script below.</CardDescription>
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
 

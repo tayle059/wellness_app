@@ -20,7 +20,7 @@ export type GenerateMeditationInput = z.infer<typeof GenerateMeditationInputSche
 const GenerateMeditationOutputSchema = z.object({
   title: z.string().describe('The title of the generated meditation session.'),
   script: z.string().describe('The full, narrated script for the guided meditation. It should be structured with an intro, a main body, and a conclusion, and be at least 250 words.'),
-  audioDataUri: z.string().describe("The generated audio for the meditation, as a data URI in WAV format."),
+  audioDataUri: z.string().optional().describe("The generated audio for the meditation, as a data URI in WAV format."),
 });
 export type GenerateMeditationOutput = z.infer<typeof GenerateMeditationOutputSchema>;
 
@@ -65,30 +65,37 @@ const generateMeditationFlow = ai.defineFlow(
         throw new Error('Failed to generate meditation script.');
     }
     
-    // Generate the audio from the script
-    const { media } = await ai.generate({
-      model: googleAI.model('gemini-2.5-flash-preview-tts'),
-      config: {
-        responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Algenib' },
+    let audioDataUri: string | undefined;
+
+    try {
+      // Generate the audio from the script
+      const { media } = await ai.generate({
+        model: googleAI.model('gemini-2.5-flash-preview-tts'),
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Algenib' },
+            },
           },
         },
-      },
-      prompt: meditation.script,
-    });
+        prompt: meditation.script,
+      });
 
-    if (!media) {
-      throw new Error('Failed to generate audio from script.');
+      if (media) {
+        const audioBuffer = Buffer.from(
+          media.url.substring(media.url.indexOf(',') + 1),
+          'base64'
+        );
+        audioDataUri = 'data:audio/wav;base64,' + (await toWav(audioBuffer));
+      }
+
+    } catch (error) {
+      console.warn("Could not generate TTS audio, likely due to rate limits. Returning text-only.", error);
+      // Fail gracefully and return text-only meditation
+      audioDataUri = undefined;
     }
 
-    const audioBuffer = Buffer.from(
-      media.url.substring(media.url.indexOf(',') + 1),
-      'base64'
-    );
-    
-    const audioDataUri = 'data:audio/wav;base64,' + (await toWav(audioBuffer));
 
     return {
         ...meditation,
