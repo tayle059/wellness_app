@@ -39,6 +39,12 @@ const generateQuoteFlow = ai.defineFlow(
   },
   async () => {
     const {output} = await prompt({});
-    return output!;
+    if (!output) {
+      return {
+        quote: "The best time to relax is when you don't have time for it.",
+        author: "Serene"
+      }
+    }
+    return output;
   }
 );
