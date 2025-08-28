@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader, Volume2, Waves } from 'lucide-react';
+import { Loader, Volume2, Waves, Play, Pause, Square } from 'lucide-react';
 import {
   generateStory,
   type GenerateStoryOutput,
@@ -25,6 +25,8 @@ export function StoryGenerator() {
   );
   const [isGeneratingStory, setIsGeneratingStory] = useState(false);
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const { toast } = useToast();
 
   const handleGenerateStory = async () => {
@@ -39,6 +41,7 @@ export function StoryGenerator() {
     setIsGeneratingStory(true);
     setGeneratedStory(null);
     setStoryAudio(null);
+    setIsPlaying(false);
     try {
       const storyOutput = await generateStory({ prompt });
       setGeneratedStory(storyOutput);
@@ -76,6 +79,41 @@ export function StoryGenerator() {
       setIsGeneratingAudio(false);
     }
   };
+
+  const handlePlayPause = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const handleStop = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setIsPlaying(false);
+    }
+  };
+  
+  useEffect(() => {
+    const audio = audioRef.current;
+    const handleAudioEnd = () => setIsPlaying(false);
+
+    if (audio) {
+      audio.addEventListener('ended', handleAudioEnd);
+    }
+
+    return () => {
+      if (audio) {
+        audio.removeEventListener('ended', handleAudioEnd);
+      }
+    };
+  }, [storyAudio]);
+
 
   return (
     <Card className="w-full max-w-2xl mx-auto border-none shadow-xl bg-card">
@@ -134,11 +172,20 @@ export function StoryGenerator() {
               )}
             </div>
 
-            {storyAudio && (
-              <audio controls className="w-full mt-2 mb-4">
-                <source src={storyAudio.audio} type="audio/wav" />
-                Your browser does not support the audio element.
-              </audio>
+            {storyAudio?.audio && (
+              <div className="mt-4">
+                <audio ref={audioRef} src={storyAudio.audio} className="hidden" />
+                <div className="flex items-center gap-2">
+                  <Button onClick={handlePlayPause} size="icon" variant="outline">
+                    {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+                    <span className="sr-only">{isPlaying ? 'Pause' : 'Play'}</span>
+                  </Button>
+                  <Button onClick={handleStop} size="icon" variant="outline">
+                    <Square className="h-5 w-5" />
+                    <span className="sr-only">Stop</span>
+                  </Button>
+                </div>
+              </div>
             )}
 
             {generatedStory.story.split('\n').map((paragraph, index) => (
