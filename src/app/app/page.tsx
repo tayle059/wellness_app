@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { StoryGenerator } from '@/components/story-generator';
 import { DailyThought } from '@/components/daily-thought';
 import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const meditations = [
   {
@@ -136,8 +137,9 @@ export default function AppPage() {
               <p className="text-lg text-muted-foreground mt-2">Your cozy corner for chilling out.</p>
             </div>
           </div>
-          <div className="flex items-center gap-4 mt-4 sm:mt-0">
+          <div className="flex items-center gap-2 mt-4 sm:mt-0">
             {userName && <p className="font-headline text-2xl text-muted-foreground">Hey, {userName}!</p>}
+            <ThemeToggle />
             <Link href="/app/profile">
               <Button variant="ghost" size="icon" className="rounded-full">
                 <User />
@@ -190,7 +192,7 @@ export default function AppPage() {
             </TabsTrigger>
             <TabsTrigger value="breathe" className="py-3 text-sm sm:text-base rounded-lg flex items-center justify-center gap-2">
               <Wind className="w-5 h-5" /> Breathe
-            </TabsTrigger>
+            </Tabs-Trigger>
           </TabsList>
 
           <TabsContent value="meditate" className="mt-8">
