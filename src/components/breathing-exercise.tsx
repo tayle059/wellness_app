@@ -53,7 +53,7 @@ export function BreathingExercise() {
   const circleAnimationClass = useMemo(() => {
     switch (phase) {
       case 'inhale':
-        return 'scale-110';
+        return 'scale-100';
       case 'exhale':
         return 'scale-75';
       default:
@@ -81,19 +81,19 @@ export function BreathingExercise() {
           />
           <div
             className={cn(
-              "absolute w-full h-full rounded-full bg-primary/40 transition-transform ease-in-out delay-150",
+              "absolute w-3/4 h-3/4 rounded-full bg-primary/40 transition-transform ease-in-out",
               circleAnimationClass
             )}
-            style={{ transitionDuration: getTransitionDuration() }}
+            style={{ transitionDuration: getTransitionDuration(), transitionDelay: '150ms' }}
           />
           <div
             className={cn(
-              "absolute w-full h-full rounded-full bg-primary/70 flex items-center justify-center transition-transform ease-in-out",
+              "absolute w-1/2 h-1/2 rounded-full bg-primary/70 flex items-center justify-center transition-transform ease-in-out",
               circleAnimationClass
             )}
-            style={{ transitionDuration: getTransitionDuration() }}
+            style={{ transitionDuration: getTransitionDuration(), transitionDelay: '300ms' }}
           >
-            <p className="text-2xl font-headline text-primary-foreground font-bold text-center transition-opacity duration-1000">
+            <p className="text-xl font-headline text-primary-foreground font-bold text-center transition-opacity duration-1000">
               {instruction}
             </p>
           </div>
