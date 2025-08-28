@@ -8,6 +8,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BreathingExercise } from '@/components/breathing-exercise';
 import { Badge } from '@/components/ui/badge';
+import { StoryGenerator } from '@/components/story-generator';
 
 const meditations = [
   {
@@ -199,6 +200,8 @@ export default function AppPage() {
             </div>
           </TabsContent>
           <TabsContent value="sleep" className="mt-8">
+            <StoryGenerator />
+            <h2 className="text-3xl font-headline font-bold mb-6 mt-12">Or pick a classic...</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {sleepStories.map((story) => (
                 <Card key={story.title} className="overflow-hidden transition-all-slow hover:shadow-xl hover:-translate-y-1 border-none bg-card">
@@ -227,5 +230,3 @@ export default function AppPage() {
     </main>
   );
 }
-
-    
