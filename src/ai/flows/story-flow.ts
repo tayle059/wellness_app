@@ -64,16 +64,8 @@ const generateStoryFlow = ai.defineFlow(
         throw new Error('Failed to generate story content.');
     }
     
-    let imageDataUri = '';
-    try {
-        const { media } = await ai.generate({
-            model: 'googleai/imagen-4.0-fast-generate-001',
-            prompt: story.imagePrompt,
-        });
-        imageDataUri = media?.url || '';
-    } catch (err) {
-        console.warn('Image generation failed. Continuing without an image.', err);
-    }
+    // Skip image generation to ensure the feature is free.
+    const imageDataUri = '';
 
     return {
         id: uuidv4(),
