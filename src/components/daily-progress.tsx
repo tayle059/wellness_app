@@ -48,6 +48,7 @@ export function DailyProgress() {
             } else {
                 // Reset for a new day
                 localStorage.setItem('dailyProgress', JSON.stringify({ date: today, completed: [] }));
+                 setCompletedHabits([]);
             }
         } else {
              localStorage.setItem('dailyProgress', JSON.stringify({ date: today, completed: [] }));
@@ -62,6 +63,11 @@ export function DailyProgress() {
         setCompletedHabits(newCompleted);
         const today = getTodayDateString();
         localStorage.setItem('dailyProgress', JSON.stringify({ date: today, completed: newCompleted }));
+        
+        // Also update historical data
+        const history = JSON.parse(localStorage.getItem('habitHistory') || '{}');
+        history[today] = newCompleted;
+        localStorage.setItem('habitHistory', JSON.stringify(history));
     };
 
     if (!isMounted) {

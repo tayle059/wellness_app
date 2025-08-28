@@ -38,6 +38,19 @@ const reminderSchema = z.object({
     path: ["enabled"],
 });
 
+const getPast7Days = () => {
+    const dates = [];
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        dates.push({
+            date: d.toISOString().split('T')[0],
+            day: d.toLocaleDateString('en-US', { weekday: 'short' })
+        });
+    }
+    return dates;
+};
+
 export default function ProfilePage() {
   const [userName, setUserName] = useState('');
   const [chartData, setChartData] = useState<any[]>([]);
@@ -55,10 +68,9 @@ export default function ProfilePage() {
   const isReminderEnabled = watch('enabled');
 
   useEffect(() => {
-    const name = localStorage.getItem('userName') || 'Sloth';
+    const name = localStorage.getItem('userName') || 'Serene User';
     setUserName(name);
 
-    // Load reminder settings from local storage
     const savedSettings = localStorage.getItem('reminderSettings');
     if (savedSettings) {
         const parsed = JSON.parse(savedSettings);
@@ -67,19 +79,18 @@ export default function ProfilePage() {
         setValue('endHour', parsed.endHour);
         setValue('interval', parsed.interval);
     }
+    
+    // Generate chart data from localStorage
+    const past7Days = getPast7Days();
+    const history = JSON.parse(localStorage.getItem('habitHistory') || '{}');
+    
+    const data = past7Days.map(dayInfo => {
+        const completedCount = history[dayInfo.date]?.length || 0;
+        return { day: dayInfo.day, habits: completedCount };
+    });
 
-
-    // Generate chart data on the client to avoid hydration mismatch
-    const data = [
-      { day: 'Mon', minutes: Math.floor(Math.random() * 60) },
-      { day: 'Tue', minutes: Math.floor(Math.random() * 60) },
-      { day: 'Wed', minutes: Math.floor(Math.random() * 60) },
-      { day: 'Thu', minutes: Math.floor(Math.random() * 60) },
-      { day: 'Fri', minutes: Math.floor(Math.random() * 60) },
-      { day: 'Sat', minutes: Math.floor(Math.random() * 60) },
-      { day: 'Sun', minutes: Math.floor(Math.random() * 60) },
-    ];
     setChartData(data);
+
   }, [setValue]);
 
   const handleResetOnboarding = () => {
@@ -87,6 +98,9 @@ export default function ProfilePage() {
     localStorage.removeItem('userName');
     localStorage.removeItem('userGoals');
     localStorage.removeItem('reminderSettings');
+    localStorage.removeItem('userHabits');
+    localStorage.removeItem('dailyProgress');
+    localStorage.removeItem('habitHistory');
     router.push('/onboarding');
   };
   
@@ -154,13 +168,14 @@ export default function ProfilePage() {
       <Card className="mb-12">
         <CardHeader>
           <CardTitle>This Week's Activity</CardTitle>
+           <CardDescription>Habits completed per day</CardDescription>
         </CardHeader>
         <CardContent className="pl-2">
-          {chartData.length > 0 && ( // Render chart only when data is available
+          {chartData.length > 0 && (
             <ChartContainer
               config={{
-                minutes: {
-                  label: 'Minutes',
+                habits: {
+                  label: 'Habits',
                   color: 'hsl(var(--primary))',
                 },
               }}
@@ -173,22 +188,22 @@ export default function ProfilePage() {
                     tickLine={false}
                     axisLine={false}
                     tickMargin={8}
-                    tickFormatter={(value) => value.slice(0, 3)}
                   />
                   <YAxis
                     stroke="#888888"
                     fontSize={12}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(value) => `${value}m`}
+                    allowDecimals={false}
+                    tickFormatter={(value) => `${value}`}
                   />
                   <ChartTooltip
                     cursor={false}
                     content={<ChartTooltipContent indicator="dot" />}
                   />
                   <Bar
-                    dataKey="minutes"
-                    fill="var(--color-minutes)"
+                    dataKey="habits"
+                    fill="var(--color-habits)"
                     radius={8}
                   />
                 </BarChart>
