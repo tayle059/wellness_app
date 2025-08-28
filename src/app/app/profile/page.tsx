@@ -11,25 +11,25 @@ import {
 } from '@/components/ui/chart';
 import { Award, Clock, TrendingUp } from 'lucide-react';
 
-const chartData = [
-  { day: 'Mon', minutes: Math.floor(Math.random() * 60) },
-  { day: 'Tue', minutes: Math.floor(Math.random() * 60) },
-  { day: 'Wed', minutes: Math.floor(Math.random() * 60) },
-  { day: 'Thu', minutes: Math.floor(Math.random() * 60) },
-  { day: 'Fri', minutes: Math.floor(Math.random() * 60) },
-  { day: 'Sat', minutes: Math.floor(Math.random() * 60) },
-  { day: 'Sun', minutes: Math.floor(Math.random() * 60) },
-];
-
 export default function ProfilePage() {
   const [userName, setUserName] = useState('');
-  const [chartKey, setChartKey] = useState(0);
+  const [chartData, setChartData] = useState<any[]>([]);
 
   useEffect(() => {
     const name = localStorage.getItem('userName') || 'Sloth';
     setUserName(name);
-    // This is a trick to force re-render of chart on client-side to avoid hydration errors
-    setChartKey(Math.random());
+    
+    // Generate chart data on the client to avoid hydration mismatch
+    const data = [
+      { day: 'Mon', minutes: Math.floor(Math.random() * 60) },
+      { day: 'Tue', minutes: Math.floor(Math.random() * 60) },
+      { day: 'Wed', minutes: Math.floor(Math.random() * 60) },
+      { day: 'Thu', minutes: Math.floor(Math.random() * 60) },
+      { day: 'Fri', minutes: Math.floor(Math.random() * 60) },
+      { day: 'Sat', minutes: Math.floor(Math.random() * 60) },
+      { day: 'Sun', minutes: Math.floor(Math.random() * 60) },
+    ];
+    setChartData(data);
   }, []);
 
   return (
@@ -88,9 +88,8 @@ export default function ProfilePage() {
           <CardTitle>This Week's Activity</CardTitle>
         </CardHeader>
         <CardContent className="pl-2">
-          {chartKey !== 0 && ( // Render chart only on client
+          {chartData.length > 0 && ( // Render chart only when data is available
             <ChartContainer
-              key={chartKey}
               config={{
                 minutes: {
                   label: 'Minutes',
