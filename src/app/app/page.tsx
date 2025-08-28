@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -9,6 +10,7 @@ import { BreathingExercise } from '@/components/breathing-exercise';
 import { Badge } from '@/components/ui/badge';
 import { DailyThought } from '@/components/daily-thought';
 import { SceneProvider } from '@/hooks/use-scene';
+import { DailyProgress } from '@/components/daily-progress';
 
 
 const meditations = [
@@ -90,6 +92,10 @@ function AppContent() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
+      <div className="mb-12">
+        <DailyProgress />
+      </div>
+
       <div className="mb-12">
         <DailyThought />
       </div>
