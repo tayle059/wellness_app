@@ -10,7 +10,7 @@ body {
   :root {
     --background: 40 10% 98%;
     --foreground: 224 24% 12%;
-    --card: 0 0% 100%;
+    --card: 210 20% 96%;
     --card-foreground: 224 24% 12%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 24% 12%;
@@ -43,14 +43,14 @@ body {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 224 43% 9%; /* night navy */
+    --background: 222 47% 11%; /* night navy */
     --foreground: 220 20% 90%;
-    --card: 210 20% 25%; /* rgba(255,255,255,0.08) - approximated with HSL */
+    --card: 222 47% 14%; /* Approximation of rgba(255,255,255,0.08) on night navy */
     --card-foreground: 220 20% 90%;
-    --popover: 224 43% 9%;
+    --popover: 222 47% 11%;
     --popover-foreground: 220 20% 90%;
-    --primary: 212 100% 71%; /* sky-blue */
-    --primary-foreground: 212 24% 15%;
+    --primary: 214 100% 71%; /* sky-blue */
+    --primary-foreground: 214 24% 15%;
     --secondary: 167 60% 75%;
     --secondary-foreground: 167 24% 20%;
     --muted: 224 20% 20%;
@@ -59,9 +59,9 @@ body {
     --accent-foreground: 167 24% 15%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 224 20% 25%;
-    --input: 224 20% 25%;
-    --ring: 212 100% 71%;
+    --border: 222 47% 21%;
+    --input: 222 47% 21%;
+    --ring: 214 100% 71%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;

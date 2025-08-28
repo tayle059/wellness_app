@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { BedDouble, BrainCircuit, Wind, Clock, Leaf, Sparkles, User } from 'lucide-react';
+import { BedDouble, BrainCircuit, Wind, Clock, Leaf, Sparkles, User, Settings } from 'lucide-react';
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -12,6 +12,9 @@ import { Badge } from '@/components/ui/badge';
 import { DailyThought } from '@/components/daily-thought';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { SceneProvider, useScene } from '@/hooks/use-scene';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+
 
 const meditations = [
   {
@@ -102,10 +105,43 @@ const goalCategoryMapping: { [key: string]: string[] } = {
   'Practice Gratitude': ['Mindfulness'],
 };
 
+function SceneSelector() {
+  const { scenes, setSelectedScene } = useScene();
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" className="rounded-full">
+          <Settings />
+          <span className="sr-only">Change Scene</span>
+        </Button>
+      </SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Choose Your Scene</SheetTitle>
+        </SheetHeader>
+        <div className="grid grid-cols-2 gap-4 py-4">
+          {scenes.map((scene) => (
+            <Card key={scene.title} className="overflow-hidden cursor-pointer group" onClick={() => setSelectedScene(scene)}>
+              <CardHeader className="p-0 relative h-32">
+                <Image src={scene.still} alt={scene.title} fill style={{ objectFit: 'cover' }} />
+                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
+              </CardHeader>
+              <CardContent className="p-3">
+                <CardTitle className="text-base font-medium">{scene.title}</CardTitle>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
 
-export default function AppPage() {
+function AppContent() {
   const [userName, setUserName] = useState('');
   const [userGoals, setUserGoals] = useState<string[]>([]);
+  const { selectedScene } = useScene();
+
 
   useEffect(() => {
     const name = localStorage.getItem('userName');
@@ -126,18 +162,33 @@ export default function AppPage() {
 
 
   return (
-    <main className="bg-background min-h-screen text-foreground transition-all-slow">
+    <main className="relative min-h-screen text-foreground transition-all-slow isolate">
+      <div className="fixed inset-0 z-[-1] bg-background">
+        {selectedScene && (
+          <Image
+            src={selectedScene.video}
+            alt={selectedScene.title}
+            fill
+            style={{ objectFit: 'cover' }}
+            className="opacity-40"
+            unoptimized
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+      </div>
+
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <header className="flex flex-col sm:flex-row items-center justify-between mb-8 text-center sm:text-left">
           <div className="flex items-center">
             <Leaf className="w-16 h-16 mb-4 sm:mb-0 sm:mr-4 text-primary transition-transform duration-500 hover:rotate-6" />
             <div>
-              <h1 className="font-headline text-5xl md:text-6xl font-bold text-gray-800 dark:text-gray-100">Slothscape</h1>
+              <h1 className="font-headline text-5xl md:text-6xl font-bold">Slothscape</h1>
               <p className="text-lg text-muted-foreground mt-2">Your cozy corner for chilling out.</p>
             </div>
           </div>
           <div className="flex items-center gap-2 mt-4 sm:mt-0">
             {userName && <p className="font-headline text-2xl text-muted-foreground">Hey, {userName}!</p>}
+            <SceneSelector />
             <ThemeToggle />
             <Link href="/app/profile">
               <Button variant="ghost" size="icon" className="rounded-full">
@@ -243,4 +294,12 @@ export default function AppPage() {
       </div>
     </main>
   );
+}
+
+export default function AppPage() {
+  return (
+    <SceneProvider>
+      <AppContent />
+    </SceneProvider>
+  )
 }
