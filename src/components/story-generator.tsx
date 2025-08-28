@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader, Volume2, Waves } from 'lucide-react';
+import { Loader, Volume2, Waves, Play, Pause, Square } from 'lucide-react';
 import {
   generateStory,
   type GenerateStoryOutput,
@@ -25,7 +25,30 @@ export function StoryGenerator() {
   );
   const [isGeneratingStory, setIsGeneratingStory] = useState(false);
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
+  
+  useEffect(() => {
+    const audioElement = audioRef.current;
+    if (!audioElement) return;
+
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
+    const onEnded = () => setIsPlaying(false);
+
+    audioElement.addEventListener('play', onPlay);
+    audioElement.addEventListener('pause', onPause);
+    audioElement.addEventListener('ended', onEnded);
+
+    return () => {
+      audioElement.removeEventListener('play', onPlay);
+      audioElement.removeEventListener('pause', onPause);
+      audioElement.removeEventListener('ended', onEnded);
+    };
+  }, [storyAudio]);
+
 
   const handleGenerateStory = async () => {
     if (!prompt) {
@@ -39,6 +62,11 @@ export function StoryGenerator() {
     setIsGeneratingStory(true);
     setGeneratedStory(null);
     setStoryAudio(null);
+    setIsPlaying(false);
+    if(audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+    }
     try {
       const storyOutput = await generateStory({ prompt });
       setGeneratedStory(storyOutput);
@@ -74,6 +102,23 @@ export function StoryGenerator() {
       });
     } finally {
       setIsGeneratingAudio(false);
+    }
+  };
+
+  const handlePlayPause = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play();
+      }
+    }
+  };
+
+  const handleStop = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
     }
   };
 
@@ -135,8 +180,16 @@ export function StoryGenerator() {
             </div>
 
             {storyAudio?.audio && (
-              <div className="mt-4">
-                <audio src={storyAudio.audio} controls className="w-full" />
+              <div className="mt-4 flex items-center gap-2">
+                <audio ref={audioRef} src={storyAudio.audio} className="hidden" />
+                <Button onClick={handlePlayPause} size="icon" variant="outline">
+                  {isPlaying ? <Pause /> : <Play />}
+                  <span className="sr-only">{isPlaying ? 'Pause' : 'Play'}</span>
+                </Button>
+                 <Button onClick={handleStop} size="icon" variant="outline">
+                  <Square />
+                  <span className="sr-only">Stop</span>
+                </Button>
               </div>
             )}
 
