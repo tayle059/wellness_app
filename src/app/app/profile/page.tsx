@@ -1,26 +1,73 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-import { Award, Clock, TrendingUp } from 'lucide-react';
+import { Award, Clock, TrendingUp, BellRing } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+
+
+const reminderSchema = z.object({
+  enabled: z.boolean().default(false),
+  startHour: z.string().optional(),
+  endHour: z.string().optional(),
+  interval: z.enum(['1', '2']).optional(),
+}).refine(data => {
+    if (data.enabled) {
+        return !!data.startHour && !!data.endHour && !!data.interval;
+    }
+    return true;
+}, {
+    message: "Please fill all fields when reminders are enabled.",
+    path: ["enabled"],
+});
 
 export default function ProfilePage() {
   const [userName, setUserName] = useState('');
   const [chartData, setChartData] = useState<any[]>([]);
   const router = useRouter();
+  const { toast } = useToast();
+
+  const { control, handleSubmit, watch, setValue } = useForm<z.infer<typeof reminderSchema>>({
+    resolver: zodResolver(reminderSchema),
+    defaultValues: {
+      enabled: false,
+      interval: '1',
+    }
+  });
+
+  const isReminderEnabled = watch('enabled');
 
   useEffect(() => {
     const name = localStorage.getItem('userName') || 'Sloth';
     setUserName(name);
+
+    // Load reminder settings from local storage
+    const savedSettings = localStorage.getItem('reminderSettings');
+    if (savedSettings) {
+        const parsed = JSON.parse(savedSettings);
+        setValue('enabled', parsed.enabled);
+        setValue('startHour', parsed.startHour);
+        setValue('endHour', parsed.endHour);
+        setValue('interval', parsed.interval);
+    }
+
 
     // Generate chart data on the client to avoid hydration mismatch
     const data = [
@@ -33,14 +80,25 @@ export default function ProfilePage() {
       { day: 'Sun', minutes: Math.floor(Math.random() * 60) },
     ];
     setChartData(data);
-  }, []);
+  }, [setValue]);
 
   const handleResetOnboarding = () => {
     localStorage.removeItem('onboardingComplete');
     localStorage.removeItem('userName');
     localStorage.removeItem('userGoals');
+    localStorage.removeItem('reminderSettings');
     router.push('/onboarding');
   };
+  
+  const onSaveReminders = (data: z.infer<typeof reminderSchema>) => {
+    localStorage.setItem('reminderSettings', JSON.stringify(data));
+    toast({
+        title: "Settings Saved!",
+        description: "Your movement reminder preferences have been updated.",
+    });
+  }
+
+  const hours = Array.from({ length: 24 }, (_, i) => `${i}:00`);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
@@ -139,6 +197,107 @@ export default function ProfilePage() {
           )}
         </CardContent>
       </Card>
+      
+      <Card className="mb-12">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BellRing />
+            Movement Reminder
+          </CardTitle>
+          <CardDescription>
+            Get a gentle nudge to stand up and stretch during your day.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(onSaveReminders)} className="space-y-6">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="reminder-enabled" className="text-base">
+                Enable Reminders
+              </Label>
+              <Controller
+                name="enabled"
+                control={control}
+                render={({ field }) => (
+                  <Switch
+                    id="reminder-enabled"
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              />
+            </div>
+            
+            {isReminderEnabled && (
+                <div className="space-y-4 pt-4 border-t">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="start-hour">Start Time</Label>
+                             <Controller
+                                name="startHour"
+                                control={control}
+                                render={({ field }) => (
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <SelectTrigger id="start-hour">
+                                            <SelectValue placeholder="Select start time" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {hours.map(hour => <SelectItem key={`start-${hour}`} value={hour}>{hour}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                )}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="end-hour">End Time</Label>
+                             <Controller
+                                name="endHour"
+                                control={control}
+                                render={({ field }) => (
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <SelectTrigger id="end-hour">
+                                            <SelectValue placeholder="Select end time" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {hours.map(hour => <SelectItem key={`end-${hour}`} value={hour}>{hour}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                )}
+                            />
+                        </div>
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Frequency</Label>
+                        <Controller
+                            name="interval"
+                            control={control}
+                            render={({ field }) => (
+                                <RadioGroup
+                                    onValueChange={field.onChange}
+                                    defaultValue={field.value}
+                                    className="flex items-center gap-6"
+                                >
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="1" id="hourly" />
+                                        <Label htmlFor="hourly">Every hour</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="2" id="two-hourly" />
+                                        <Label htmlFor="two-hourly">Every 2 hours</Label>
+                                    </div>
+                                </RadioGroup>
+                            )}
+                        />
+                    </div>
+                </div>
+            )}
+             <div className="flex justify-end">
+                <Button type="submit">Save Changes</Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+
       <div className="flex justify-center">
         <Button variant="outline" onClick={handleResetOnboarding}>
           Reset Onboarding
