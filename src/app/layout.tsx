@@ -1,7 +1,21 @@
 import type { Metadata } from 'next';
+import { Alegreya, PT_Sans } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
+import { cn } from '@/lib/utils';
+
+const fontSans = PT_Sans({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-sans',
+});
+
+const fontSerif = Alegreya({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-serif',
+})
 
 export const metadata: Metadata = {
   title: 'Serene',
@@ -15,12 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
-      </head>
-      <body className="font-body antialiased">
+      <body className={cn("font-body antialiased", fontSans.variable, fontSerif.variable)}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
