@@ -10,12 +10,12 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
 
-export const GenerateStoryInputSchema = z.object({
+const GenerateStoryInputSchema = z.object({
   prompt: z.string().describe('The user-provided prompt for the sleep story.'),
 });
 export type GenerateStoryInput = z.infer<typeof GenerateStoryInputSchema>;
 
-export const GenerateStoryOutputSchema = z.object({
+const GenerateStoryOutputSchema = z.object({
   story: z.string().describe('The generated sleep story.'),
   title: z.string().describe('A title for the generated story.'),
 });
