@@ -39,7 +39,9 @@ async function toWav(
     });
 
     const bufs: any[] = [];
-    writer.on('error', reject);
+    writer.on('error', err => {
+      reject(err);
+    });
     writer.on('data', function (d) {
       bufs.push(d);
     });
