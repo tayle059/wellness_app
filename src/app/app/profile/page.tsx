@@ -7,6 +7,7 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { differenceInCalendarDays, subDays } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -54,6 +55,7 @@ const getPast7Days = () => {
 export default function ProfilePage() {
   const [userName, setUserName] = useState('');
   const [chartData, setChartData] = useState<any[]>([]);
+  const [stats, setStats] = useState({ sessions: 0, minutes: 0, streak: 0 });
   const router = useRouter();
   const { toast } = useToast();
 
@@ -80,16 +82,43 @@ export default function ProfilePage() {
         setValue('interval', parsed.interval);
     }
     
-    // Generate chart data from localStorage
-    const past7Days = getPast7Days();
     const history = JSON.parse(localStorage.getItem('habitHistory') || '{}');
     
+    // Generate chart data from localStorage
+    const past7Days = getPast7Days();
     const data = past7Days.map(dayInfo => {
         const completedCount = history[dayInfo.date]?.length || 0;
         return { day: dayInfo.day, habits: completedCount };
     });
-
     setChartData(data);
+    
+    // Calculate Stats
+    const historyDates = Object.keys(history).filter(date => history[date].length > 0).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+
+    const sessionsCompleted = historyDates.length;
+    const mindfulMinutes = historyDates.reduce((total, date) => total + (history[date].length * 5), 0);
+
+    let currentStreak = 0;
+    if (historyDates.length > 0) {
+        const today = new Date();
+        const latestDate = new Date(historyDates[0]);
+        
+        if (differenceInCalendarDays(today, latestDate) <= 1) {
+            currentStreak = 1;
+            for (let i = 1; i < historyDates.length; i++) {
+                const currentDate = new Date(historyDates[i - 1]);
+                const previousDate = new Date(historyDates[i]);
+                if (differenceInCalendarDays(currentDate, previousDate) === 1) {
+                    currentStreak++;
+                } else {
+                    break;
+                }
+            }
+        }
+    }
+    
+    setStats({ sessions: sessionsCompleted, minutes: mindfulMinutes, streak: currentStreak });
+
 
   }, [setValue]);
 
@@ -131,9 +160,9 @@ export default function ProfilePage() {
             <Award className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12</div>
+            <div className="text-2xl font-bold">{stats.sessions}</div>
             <p className="text-xs text-muted-foreground">
-              +2 since last week
+              Total days with activity
             </p>
           </CardContent>
         </Card>
@@ -145,9 +174,9 @@ export default function ProfilePage() {
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">245</div>
+            <div className="text-2xl font-bold">{stats.minutes}</div>
             <p className="text-xs text-muted-foreground">
-              Total time spent in calm
+              Based on completed habits
             </p>
           </CardContent>
         </Card>
@@ -157,7 +186,7 @@ export default function ProfilePage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">4 Days</div>
+            <div className="text-2xl font-bold">{stats.streak} {stats.streak === 1 ? 'Day' : 'Days'}</div>
             <p className="text-xs text-muted-foreground">
               Keep the chill going!
             </p>
